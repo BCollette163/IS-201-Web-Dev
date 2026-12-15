@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lucky Number Casino</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      color: #172d24;
+      font-family: Georgia, 'Times New Roman', serif;
+      background-color: #06241c;
+      background-image: radial-gradient(ellipse at 15% 15%, rgba(35, 104, 70, .62), transparent 42%), radial-gradient(ellipse at 85% 85%, rgba(25, 76, 54, .7), transparent 45%), repeating-linear-gradient(45deg, transparent 0 18px, rgba(255, 255, 255, .025) 18px 20px);
+    }
+    main {
+      position: relative;
+      width: min(100%, 460px);
+      padding: 34px;
+      border: 3px solid #c99a3b;
+      border-radius: 18px;
+      background: linear-gradient(145deg, #fff9e9, #f1e4c5);
+      box-shadow: 0 0 0 6px rgba(201, 154, 59, .18), 0 22px 60px rgba(0, 0, 0, .42), inset 0 0 24px rgba(133, 95, 35, .1);
+      text-align: center;
+    }
+    .eyebrow {
+      margin: 0 0 8px;
+      color: #95702c;
+      font-family: Arial, sans-serif;
+      font-size: .74rem;
+      font-weight: 700;
+      letter-spacing: .24em;
+      text-transform: uppercase;
+    }
+    h1 { margin: 0 0 10px; color: #781f28; font-size: clamp(2rem, 8vw, 2.6rem); text-shadow: 1px 1px 0 #e5c778; }
+    .intro { margin: 0; line-height: 1.5; }
+    .scoreboard {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 20px;
+      padding: 8px 16px;
+      border: 1px solid #c99a3b;
+      border-radius: 999px;
+      color: #f9e8b1;
+      background: #123b2c;
+      box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .08);
+      font-family: Arial, sans-serif;
+      font-size: .88rem;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    #win-count { color: #ffd875; font-size: 1.15rem; }
+    .number-picker {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin: 24px 0;
+    }
+    .number-picker button {
+      min-width: 0;
+      aspect-ratio: 1;
+      border: 3px solid #d4ad58;
+      border-radius: 50%;
+      color: #f7e8bd;
+      background: radial-gradient(circle, #26704a 0 58%, #145134 59% 100%);
+      box-shadow: inset 0 0 0 3px #145134, inset 0 0 0 5px #d4ad58, 0 4px 8px rgba(0, 0, 0, .22);
+      font: inherit;
+      font-size: 1.45rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 160ms ease, background 160ms ease, color 160ms ease, box-shadow 160ms ease;
+    }
+    .number-picker button:hover { transform: translateY(-3px) scale(1.04); }
+    .number-picker button[aria-pressed="true"] {
+      color: #fff4d5;
+      background: radial-gradient(circle, #9e2932 0 58%, #701b24 59% 100%);
+      box-shadow: inset 0 0 0 3px #701b24, inset 0 0 0 5px #e6bd63, 0 0 14px rgba(201, 154, 59, .65);
+      transform: scale(1.07);
+    }
+    button:focus-visible { outline: 3px solid #9e2932; outline-offset: 4px; }
+    .computer-area { margin-top: 24px; }
+    .computer-area h2 { margin: 0 0 12px; color: #785824; font-size: 1rem; letter-spacing: .1em; text-transform: uppercase; }
+    .computer-card { width: 88px; height: 112px; margin: 0 auto; perspective: 700px; }
+    .card-inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 600ms cubic-bezier(.2, .75, .25, 1); }
+    .computer-card.revealed .card-inner { transform: rotateY(180deg); }
+    .card-face {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      border: 3px solid #e4bf68;
+      border-radius: 12px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, .3);
+      backface-visibility: hidden;
+      font-size: 2rem;
+      font-weight: 700;
+    }
+    .card-back { color: #f5d982; background: repeating-linear-gradient(45deg, #851f2a, #851f2a 8px, #6d1721 8px, #6d1721 16px); }
+    .card-front { color: #7c1e28; background: #fff4d5; transform: rotateY(180deg); }
+    #result { min-height: 3em; margin: 20px 0 0; font-weight: 700; line-height: 1.45; }
+    #play-again { margin-top: 8px; padding: 11px 22px; border: 2px solid #e0bb63; border-radius: 999px; color: #fff4d5; background: #781f28; box-shadow: 0 3px 8px rgba(0, 0, 0, .2); font: inherit; font-weight: 700; cursor: pointer; }
+    #play-again:hover { background: #5d1720; }
+    .back-link { display: inline-block; margin-top: 20px; color: #17623d; font-family: Arial, sans-serif; font-size: .9rem; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+    .back-link:hover { color: #781f28; }
+    #result.win { color: #17623d; }
+    #result.again { color: #781f28; }
+    #victory-banner {
+      position: fixed;
+      z-index: 5;
+      top: 44%;
+      left: 0;
+      padding: 16px 28px;
+      border: 3px solid #fff0b4;
+      color: #fff4cf;
+      background: linear-gradient(90deg, #721923, #a52b35, #721923);
+      box-shadow: 0 0 0 5px #c99a3b, 0 8px 30px rgba(0, 0, 0, .55);
+      font-family: Arial, sans-serif;
+      font-size: clamp(1.1rem, 5vw, 2rem);
+      font-weight: 900;
+      letter-spacing: .12em;
+      text-align: center;
+      text-shadow: 0 2px 3px #461016;
+      white-space: nowrap;
+      visibility: hidden;
+      transform: translateX(-120%);
+    }
+    #victory-banner.active { visibility: visible; animation: jackpot-sweep 3.6s cubic-bezier(.22, .72, .28, 1) both; }
+    @keyframes jackpot-sweep {
+      0% { transform: translateX(-120%) rotate(-3deg); }
+      18% { transform: translateX(7vw) rotate(2deg); }
+      78% { transform: translateX(62vw) rotate(-2deg); }
+      100% { transform: translateX(110vw) rotate(3deg); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: .01ms !important; }
+      #victory-banner.active { left: 50%; top: 45%; transform: translate(-50%, -50%); animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="eyebrow">Lucky Number Lounge</p>
+    <h1>Feeling Lucky?</h1>
+    <p class="intro">Choose a number from 1 to 5. Match the computer's pick to win!</p>
+    <div class="scoreboard" aria-label="Wins toward jackpot"><span>Wins</span><span id="win-count" aria-live="polite">0</span><span>/ 10</span></div>
+    <div class="number-picker" role="group" aria-label="Choose a number from 1 to 5">
+      <button type="button" data-pick="1" aria-pressed="false" aria-label="Pick 1">1</button>
+      <button type="button" data-pick="2" aria-pressed="false" aria-label="Pick 2">2</button>
+      <button type="button" data-pick="3" aria-pressed="false" aria-label="Pick 3">3</button>
+      <button type="button" data-pick="4" aria-pressed="false" aria-label="Pick 4">4</button>
+      <button type="button" data-pick="5" aria-pressed="false" aria-label="Pick 5">5</button>
+    </div>
+    <section class="computer-area" aria-label="Computer's pick">
+      <h2>Dealer's card</h2>
+      <div id="computer-card" class="computer-card" role="img" aria-label="Computer's number is hidden">
+        <div class="card-inner" aria-hidden="true">
+          <div class="card-face card-back">?</div>
+          <div id="computer-number" class="card-face card-front">?</div>
+        </div>
+      </div>
+    </section>
+    <p id="result" role="status" aria-live="polite">Place your bet by choosing a number.</p>
+    <button id="play-again" type="button" hidden>Play again</button>
+    <a class="back-link" href="fromscratch.html"> Back to Scratch</a>
+  </main>
+  <div id="victory-banner" aria-hidden="true">&#9733; JACKPOT! TEN WINS! &#9733;</div>
+  <script>
+    const picker = document.querySelector('.number-picker');
+    const card = document.getElementById('computer-card');
+    const computerNumber = document.getElementById('computer-number');
+    const result = document.getElementById('result');
+    const playAgain = document.getElementById('play-again');
+    const winCount = document.getElementById('win-count');
+    const victoryBanner = document.getElementById('victory-banner');
+    let wins = 0;
+    let jackpotShown = false;
+
+    picker.addEventListener('click', (event) => {
+      const button = event.target.closest('button[data-pick]');
+      if (!button) return;
+
+      const userPick = Number(button.dataset.pick);
+      const computerPick = Math.floor(Math.random() * 5) + 1;
+      picker.querySelectorAll('button').forEach((choice) => {
+        choice.setAttribute('aria-pressed', String(choice === button));
+      });
+
+      computerNumber.textContent = computerPick;
+      card.classList.add('revealed');
+      card.setAttribute('aria-label', `Computer picked ${computerPick}`);
+      playAgain.hidden = false;
+
+      if (userPick === computerPick) {
+        wins += 1;
+        winCount.textContent = wins;
+        result.textContent = `You picked ${userPick}. The computer picked ${computerPick}. You won! Total wins: ${wins}.`;
+        result.className = 'win';
+
+        if (wins === 10 && !jackpotShown) {
+          jackpotShown = true;
+          victoryBanner.classList.add('active');
+          window.setTimeout(() => victoryBanner.classList.remove('active'), 3800);
+          result.textContent = `Jackpot! You reached 10 wins!`;
+        }
+      } else {
+        result.textContent = `You picked ${userPick}. The computer picked ${computerPick}. Not a match. Play again!`;
+        result.className = 'again';
+      }
+    });
+
+    playAgain.addEventListener('click', () => {
+      card.classList.remove('revealed');
+      card.setAttribute('aria-label', "Computer's number is hidden");
+      computerNumber.textContent = '?';
+      picker.querySelectorAll('button').forEach((choice) => choice.setAttribute('aria-pressed', 'false'));
+      result.textContent = 'Place your bet by choosing a number.';
+      result.className = '';
+      playAgain.hidden = true;
+      picker.querySelector('button').focus();
+    });
+  </script>
+</body>
+</html>

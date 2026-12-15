@@ -1,0 +1,66 @@
+body {
+  background-color: rgb(230, 186, 173);
+}
+h1 {
+  color: rgb(91, 10, 51);
+}
+h2{
+    color: rgb(153, 1, 67)
+}
+
+body{font-family:'Gill Sans';
+}
+
+h1 {
+  font-family: Georgia;
+}
+
+/* Center the featured media */
+iframe,
+body > img {
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+#viz1797304125117 {
+  width: fit-content;
+  max-width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+
+h1 {
+  text-align: center;
+}
+
+.centered-text {
+  display: block;
+  text-align: center;
+}
+
+
+.stitch-intro {
+  display: block;
+  text-align: left;
+}
+
+
+a[href='#top'] {
+  display: block;
+  text-align: right;
+}
+
+iframe,
+.centered-photo {
+  border: 4px solid #fff3d6;
+  box-sizing: border-box;
+}
+
+.heading-separator {
+  width: 60px;
+  margin: 24px auto;
+  border: 0;
+  border-top: 2px solid #fff3d6;
+}
